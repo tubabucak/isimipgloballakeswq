@@ -11,9 +11,10 @@ trophic_presets <- list(
   oligotrophic = list(inflow = c(PO4 = 0.008, POP = 0.012, NH4 = 0.02,
                                  NO3 = 0.48, Silica = 2.0),          # TP 0.020, TN 0.50
                       init   = c(PO4 = 0.004, NH4 = 0.01, NO3 = 0.25)),
-  # target in-lake: TP >0.100, TN >1.2
-  eutrophic    = list(inflow = c(PO4 = 0.150, POP = 0.100, NH4 = 0.10,
-                                 NO3 = 1.90, Silica = 2.0),          # TP 0.250, TN 2.00
+  # target in-lake: TP ~0.100, TN ~1.2 (was inflow TP 0.250 / TN 2.00, which
+  # gave in-lake TP ~0.200 in the models with little P retention)
+  eutrophic    = list(inflow = c(PO4 = 0.070, POP = 0.050, NH4 = 0.10,
+                                 NO3 = 1.40, Silica = 2.0),          # TP 0.120, TN 1.50
                       init   = c(PO4 = 0.060, NH4 = 0.08, NO3 = 1.10))
 )
 

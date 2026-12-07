@@ -1,1 +1,6 @@
 "domain","process","subprocess","model_coupled","parameter","value","unit","path","note"
+"water","vertical_movement","settling","GOTM-WET","cVSet","-0.3","m/d","POM/parameters/cVSet","maximum settling rate of POM; negative = sinking"
+"water","vertical_movement","sedimentation","GOTM-Selmaprotbas","wdz","-0.3","m d-1","selmaprotbas/parameters/wdz","vertical velocity of detritus (negative = sinking); harmonised with WET POM"
+"water","light_extinction","light_extinction","GOTM-Selmaprotbas","kc","0.0045","m2 mmolC-1","selmaprotbas/parameters/kc","specific light attenuation of detritus; 0.084 in the par template looks like a typo (older dictionary 0.0036); 0.0045 = WET POM cExtSp 0.15 m2/gDW per mmol C (test compare/kc_det)"
+"water","organic","organic","GLM-AED","Rdom_minerl ","0.01","d-1","aed2_organic_matter/Rdom_minerl","DOM mineralisation at 20 C; template 0.001 locked ~90% of TP as DOP (PO4 ~0 in summer, test compare/rdom); 0.013 in LakeMendota_GLM4 aed_updated.nml"
+"water","organic","organic","Simstrat-AED2","Rdom_minerl ","0.01","d-1","aed2_organic_matter/Rdom_minerl","DOM mineralisation at 20 C; as GLM-AED"

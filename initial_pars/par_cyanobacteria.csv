@@ -1,27 +1,43 @@
-"domain","process","subprocess","model_coupled","parameter","value","unit","path","note"
-"water","stoichiometry","equation_options_n_fixation","GOTM-WET","lNfix","TRUE","(boolean)","{group_name}/parameters/lNfix","toggle nitrogen fixation"
-"water","growth","growth_rate","GOTM-WET","cMuMax","1.2","1/d","{group_name}/parameters/cMuMax","maximum growth rate at 20*C"
-"water","growth","light_limitation","GOTM-WET","cLOptRef","13.6","W/m2","{group_name}/parameters/cLOptRef","qLightMethod=2; optimum PAR at 20*C; Steele function"
-"water","vertical_movement","settling","GOTM-WET","cVSet","0.06","qTrans = 1; settling rat","{group_name}/parameters/cVSet",""
-"water","growth","temperature_limitation","GOTM-WET","cSigTm","12","*C","{group_name}/parameters/cSigTm","growth rate temperature constant; sigma in Gaussian curve"
-"water","vertical_movement","equation_options_vertical_velocity","GOTM-Selmaprotbas","buoyancy_regulation","TRUE","(boolean)","{group_name}/parameters/buoyancy_regulation","whether cells can regulate vertical movement"
-"water","growth","equation_options_n_limitation","GOTM-Selmaprotbas","nitrogen_fixation","FALSE","(boolean)","{group_name}/parameters/nitrogen_fixation","whether nitrogen fixation is used to acquire nitrogen"
-"water","growth","growth_rate","GOTM-Selmaprotbas","r0","1.5","d-1","{group_name}/parameters/r0","Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)"
-"water","growth","temperature_minimum","GOTM-Selmaprotbas","temp_min","8","degC","{group_name}/parameters/temp_min","temperature below optimum where growth is 10% of maximum (degrees C), default = 0.0"
-"water","growth","temperature_optimum","GOTM-Selmaprotbas","temp_opt","22","degC","{group_name}/parameters/temp_opt","optimum temperature of growth rate (degrees C), default = 20.0"
-"water","growth","light_limitation","GLM-AED","I_K","60","micro E m-2 s-1","phyto_data/pd%I_K","saturation_concentration"
-"water","growth","growth_rate","GLM-AED","R_growth","0.8","d-1","phyto_data/pd%R_growth","Phyto max growth rate @20C"
-"water","growth","n_fixation","GLM-AED","R_nfix","0.03","mmol N mmol C-1 d-1","phyto_data/pd%R_nfix","fixation_rate"
-"water","growth","equation_options_n_limitation","GLM-AED","simNFixation","1","(integer)","phyto_data/pd%simNFixation","1: ; 2:"
-"water","growth","temperature_limitation","GLM-AED","T_max","35","degC","phyto_data/pd%T_max","maximum_temperature"
-"water","vertical_movement","vertical_velocity","GLM-AED","w_p","0","m d-1","phyto_data/pd%w_p","Sedimentation rate (negative is downwards)"
-"water","growth","light_limitation","Simstrat-AED2","I_K","60","micro E m-2 s-1","phyto_data/pd%I_K","saturation_concentration"
-"water","growth","growth_rate","Simstrat-AED2","R_growth","0.8","d-1","phyto_data/pd%R_growth","Phyto max growth rate @20C"
-"water","growth","n_fixation","Simstrat-AED2","R_nfix","0.03","mmol N mmol C-1 d-1","phyto_data/pd%R_nfix","fixation_rate"
-"water","growth","equation_options_n_limitation","Simstrat-AED2","simNFixation","1","(integer)","phyto_data/pd%simNFixation","1: ; 2:"
-"water","growth","temperature_limitation","Simstrat-AED2","T_max","35","degC","phyto_data/pd%T_max","maximum_temperature"
-"water","vertical_movement","vertical_velocity","Simstrat-AED2","w_p","0","m d-1","phyto_data/pd%w_p","Sedimentation rate (negative is downwards)"
-"water","growth","temperature_limitation","GOTM-WET","cTmOpt","22","*C","{group_name}/parameters/cTmOpt","optimum temperature of growth rate"
-"water","growth","n_limitation","GOTM-Selmaprotbas","alpha_n","1.5","mmol N m-3","{group_name}/parameters/alpha_n","Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)"
-"water","growth","p_limitation","GOTM-Selmaprotbas","alpha_p","1.5","mmol P m-3","{group_name}/parameters/alpha_p","Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)"
-"water","mortality","mortality_rate","GOTM-Selmaprotbas","deltao","0.04","d-1","{group_name}/parameters/deltao","Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)"
+domain,process,subprocess,model_coupled,parameter,value,unit,path,note
+water,stoichiometry,equation_options_n_fixation,GOTM-WET,lNfix,FALSE,(boolean),{group_name}/parameters/lNfix,toggle nitrogen fixation
+water,growth,growth_rate,GOTM-WET,cMuMax,0.84,1/d,{group_name}/parameters/cMuMax,maximum growth rate at 20*C
+water,growth,light_limitation,GOTM-WET,cLOptRef,13.6,W/m2,{group_name}/parameters/cLOptRef,qLightMethod=2; optimum PAR at 20*C; Steele function (not used with qLightMethod=1)
+water,growth,equation_options_light_limitation,GOTM-WET,qLightMethod,1,-,{group_name}/parameters/qLightMethod,1 = no photoinhibition (as AED lightModel 0 and Selma llim 1)
+water,growth,light_limitation,GOTM-WET,hLRef,6.6,W/m2,{group_name}/parameters/hLRef,half-sat. daily-mean PAR at 20*C; = 0.5 x AED I_K (60 uE m-2 s-1 = 13.1 W m-2)
+water,growth,light_limitation,GOTM-Selmaprotbas,alpha_light,0.076,d-1 (W/m2)-1,{group_name}/parameters/alpha_light,initial slope = r0 / AED I_K (13.1 W m-2)
+water,vertical_movement,settling,GOTM-WET,cVSet,0,qTrans = 1; settling rat,{group_name}/parameters/cVSet,
+water,growth,temperature_limitation,GOTM-WET,cSigTm,13.5,*C,{group_name}/parameters/cSigTm,growth rate temperature constant; sigma in Gaussian curve
+water,vertical_movement,equation_options_vertical_velocity,GOTM-Selmaprotbas,buoyancy_regulation,FALSE,(boolean),{group_name}/parameters/buoyancy_regulation,whether cells can regulate vertical movement
+water,growth,equation_options_n_limitation,GOTM-Selmaprotbas,nitrogen_fixation,FALSE,(boolean),{group_name}/parameters/nitrogen_fixation,whether nitrogen fixation is used to acquire nitrogen
+water,growth,growth_rate,GOTM-Selmaprotbas,r0,1,d-1,{group_name}/parameters/r0,Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)
+water,growth,temperature_minimum,GOTM-Selmaprotbas,temp_min,-0.9,degC,{group_name}/parameters/temp_min,"temperature below optimum where growth is 10% of maximum (degrees C), default = 0.0"
+water,growth,temperature_optimum,GOTM-Selmaprotbas,temp_opt,28,degC,{group_name}/parameters/temp_opt,"optimum temperature of growth rate (degrees C), default = 20.0"
+water,growth,light_limitation,GLM-AED,I_K,60,micro E m-2 s-1,phyto_data/pd%I_K,saturation_concentration
+water,growth,growth_rate,GLM-AED,R_growth,0.74,d-1,phyto_data/pd%R_growth,Phyto max growth rate @20C
+water,growth,n_fixation,GLM-AED,R_nfix,0.03,mmol N mmol C-1 d-1,phyto_data/pd%R_nfix,fixation_rate
+water,growth,equation_options_n_limitation,GLM-AED,simNFixation,0,(integer),phyto_data/pd%simNFixation,1: ; 2:
+water,growth,temperature_limitation,GLM-AED,T_max,35,degC,phyto_data/pd%T_max,maximum_temperature
+water,growth,temperature_limitation,GLM-AED,T_opt,28,degC,phyto_data/pd%T_opt,optimum_temperature
+water,growth,temperature_limitation,GLM-AED,T_std,20,degC,phyto_data/pd%T_std,standard_temperature
+water,growth,temperature_limitation,GLM-AED,theta_growth,1.08,?,phyto_data/pd%theta_growth,Arrhenius temperature multiplier for phytoplankton growth
+water,vertical_movement,vertical_velocity,GLM-AED,w_p,0,m d-1,phyto_data/pd%w_p,Sedimentation rate (negative is downwards)
+water,growth,light_limitation,Simstrat-AED2,I_K,60,micro E m-2 s-1,phyto_data/pd%I_K,saturation_concentration
+water,growth,growth_rate,Simstrat-AED2,R_growth,0.74,d-1,phyto_data/pd%R_growth,Phyto max growth rate @20C
+water,growth,n_fixation,Simstrat-AED2,R_nfix,0.03,mmol N mmol C-1 d-1,phyto_data/pd%R_nfix,fixation_rate
+water,growth,equation_options_n_limitation,Simstrat-AED2,simNFixation,0,(integer),phyto_data/pd%simNFixation,1: ; 2:
+water,growth,temperature_limitation,Simstrat-AED2,T_max,35,degC,phyto_data/pd%T_max,maximum_temperature
+water,growth,temperature_limitation,Simstrat-AED2,T_opt,28,degC,phyto_data/pd%T_opt,optimum_temperature
+water,growth,temperature_limitation,Simstrat-AED2,T_std,20,degC,phyto_data/pd%T_std,standard_temperature
+water,growth,temperature_limitation,Simstrat-AED2,theta_growth,1.08,?,phyto_data/pd%theta_growth,Arrhenius temperature multiplier for phytoplankton growth
+water,vertical_movement,vertical_velocity,Simstrat-AED2,w_p,0,m d-1,phyto_data/pd%w_p,Sedimentation rate (negative is downwards)
+water,growth,temperature_limitation,GOTM-WET,cTmOpt,28,*C,{group_name}/parameters/cTmOpt,optimum temperature of growth rate
+water,growth,n_limitation,GOTM-Selmaprotbas,alpha_n,1.5,mmol N m-3,{group_name}/parameters/alpha_n,Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)
+water,growth,p_limitation,GOTM-Selmaprotbas,alpha_p,0.1,mmol P m-3,{group_name}/parameters/alpha_p,Selma-lake set 2026-10-28 (inspired by Mendota Selma calibration)
+water,mortality,mortality_rate,GOTM-Selmaprotbas,deltao,0.02,d-1,{group_name}/parameters/deltao,mortality rate; harmonised: total loss 0.08 d-1 as AED R_resp
+water,respiration,respiration_rate,GOTM-Selmaprotbas,nb,0.06,d-1,{group_name}/parameters/nb,excretion rate; harmonised: total loss 0.08 d-1 as AED R_resp
+water,respiration,respiration_rate,GOTM-WET,kDResp,0.06,1/d,{group_name}/parameters/kDResp,maintenance respiration constant at 20*C; harmonised with AED
+water,mortality,mortality_rate,GOTM-WET,kMortW,0.02,1/d,{group_name}/parameters/kMortW,mortality constant in water; harmonised with AED
+water,growth,n_limitation,GLM-AED,R_nuptake,0.17,mmol N mmol C-1 d-1,phyto_data/pd%R_nuptake,maximum N uptake (simINDynamics = 2); harmonised with WET cVNUptMax
+water,growth,p_limitation,GLM-AED,R_puptake,0.039,mmol P mmol C-1 d-1,phyto_data/pd%R_puptake,maximum P uptake (simIPDynamics = 2); harmonised with WET cVPUptMax
+water,growth,n_limitation,Simstrat-AED2,R_nuptake,0.17,mmol N mmol C-1 d-1,phyto_data/pd%R_nuptake,maximum N uptake (simINDynamics = 2); harmonised with WET cVNUptMax
+water,growth,p_limitation,Simstrat-AED2,R_puptake,0.039,mmol P mmol C-1 d-1,phyto_data/pd%R_puptake,maximum P uptake (simIPDynamics = 2); harmonised with WET cVPUptMax

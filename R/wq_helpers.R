@@ -83,6 +83,31 @@ cap_gotm_latitude <- function(folder, max_lat, model = "GOTM-WET") {
   TRUE
 }
 
+#' Set namelist values in an AED nml file after export_config_wq()
+#'
+#' For AED parameters that are not in the LakeEnsemblR.WQ dictionary (e.g.
+#' Fsed_nit_model), which set_value_config() rejects. Existing keys are
+#' replaced, missing keys are added at the end of the section.
+#' @param values Named list: section (without the aed_/aed2_ prefix, e.g.
+#'   "nitrogen") -> named list of key = value
+patch_aed_nml <- function(file, values) {
+  x <- readLines(file)
+  for (sec in names(values)) {
+    s <- grep(paste0("^\\s*&aed2?_", sec, "\\s*$"), x)[1]
+    if (is.na(s)) stop("section ", sec, " not found in ", file)
+    for (key in names(values[[sec]])) {
+      e <- s + which(grepl("^\\s*/\\s*$", x[(s + 1):length(x)]))[1]
+      val <- values[[sec]][[key]]
+      val <- if (is.character(val)) paste0("'", val, "'") else format(val)
+      i <- s + which(grepl(paste0("^\\s*", key, "\\s*="), x[(s + 1):(e - 1)]))
+      line <- paste0("   ", key, " = ", val)
+      if (length(i) > 0) x[i[1]] <- line else x <- append(x, line, after = e - 1)
+    }
+  }
+  writeLines(x, file)
+  invisible(file)
+}
+
 #' Set up, run and summarise one lake folder of the global runs
 #'
 #' Copies the WQ templates, adds the generic inflow (unless `conc` is NULL),
@@ -116,6 +141,11 @@ run_global_lake <- function(folder, models, conc = NULL, residence_time_d = NULL
                          models = ler_models)
     }
     setup_wq_lake(folder)
+    # extra AED namelist values (aed_nml_patch in scripts/00_settings.R)
+    aed_patch <- get0("aed_nml_patch", ifnotfound = NULL)
+    for (m in intersect(names(aed_patch), models)) {
+      patch_aed_nml(file.path(folder, m, "aed2.nml"), aed_patch[[m]])
+    }
     if (!is.null(wet_max_lat) && "GOTM-WET" %in% models) {
       cap_gotm_latitude(folder, wet_max_lat)
     }

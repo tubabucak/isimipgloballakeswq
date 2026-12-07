@@ -61,7 +61,9 @@ set_up_config <- function(lake_id, lake_meta, config_file, out_path,
   set_val(key1 = "output", key2 = "depths", value = output_res)
 
   # set light extinction using Hakanson function (Aquatic Sciences, 1995)
-  extinc_coef <- round(1.1925 * max_depth^(-0.424), 3L)
+  # (kw_fixed from scripts/00_settings.R overrides it)
+  kw_fixed <- get0("kw_fixed", ifnotfound = NULL)
+  extinc_coef <- if (is.null(kw_fixed)) round(1.1925 * max_depth^(-0.424), 3L) else kw_fixed
   set_val(key1 = "input", key2 = "light", key3 = "Kw", key4 = "all",
           value = extinc_coef)
 }

@@ -42,6 +42,9 @@ block_size  <- 10                           # lakes per HPC array task (~15 h ea
 
 # ---- Simulation -----------------------------------------------------------
 spin_up_years <- 10                         # first 10 forcing years repeated once
+kw_fixed      <- 0.05                       # background light extinction (1/m) for all models;
+                                            # NULL = Hakanson 1.1925*max_depth^-0.424 (total
+                                            # attenuation, double-counts bio-shading)
 ler_models    <- c("GLM", "GOTM", "Simstrat")   # physical models to export
 wq_models     <- c("GLM-AED", "GOTM-WET", "GOTM-Selmaprotbas", "Simstrat-AED2")  # water quality models to export
 isimip_models <- c("GLM", "WET", "SELMAPROTBAS", "SIMSTRAT")  # names for create_isimip_global()
@@ -51,6 +54,12 @@ metric_layers    <- "epi_hypo"              # metrics.rds holds epi/hypo means, 
 isimip_variables <- c("watertemp", "do", "tp", "tn", "chl", "zoobio")  # ISIMIP files written in step 3
 wet_max_lat   <- 66.5                       # |latitude| cap in GOTM-WET's gotm.yaml (WET fails
                                             # with polar day/night, beyond 66.56); NULL = no cap
+# Extra AED namelist values not in the LakeEnsemblR.WQ dictionary, set after
+# setup (patch_aed_nml() in R/wq_helpers.R); NULL = none.
+aed_nml_patch <- NULL
+# Tested 2026-12-01 (lake 26162): the &aed_nitrogen block of the Mendota
+# GLM-AED calibration (Fsed_nit_model 0, theta_sed 1.08, ...) had no effect on
+# the summer NO3 depletion in GLM-AED.
 
 # Inflow concentrations (g m-3 as element) of the nutrient scenarios; same
 # initial conditions (initial_pars/) in all. Lakes without HydroLAKES

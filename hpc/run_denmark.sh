@@ -15,7 +15,7 @@
 #SBATCH --time=24:00:00
 #SBATCH --output=logs/run_denmark_%A_%a.out
 
-source ~/env_lerwq.sh
+source "$VSC_DATA_VO/LERWQ/new_Tuba/env_tuba.sh"
 echo "Node: $(hostname)  type: $VSC_ARCH_LOCAL  library: $R_LIBS_USER"
 [ -e "$R_LIBS_USER/LakeEnsemblR.WQ" ] || { echo "No shared library for $VSC_ARCH_LOCAL"; exit 1; }
 

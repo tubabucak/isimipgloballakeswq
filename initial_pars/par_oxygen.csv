@@ -1,2 +1,3 @@
 "domain","process","subprocess","model_coupled","parameter","value","unit","path","note"
 "water","initial_conditions","initial_oxygen","GOTM-WET","sO2W","7.2","g/m3","abiotic_water/initialization/sO2W","oxygen"
+"water","water_atmosphere_exchange","piston_velocity","GOTM-Selmaprotbas","o2pvel_method","3","-","selmaprotbas/parameters/o2pvel_method","3 = Cole & Caraco, fresh; default 2 (Liss & Merlivat) gives too little reaeration at low wind -> summer anoxia in mixed eutrophic lakes (test compare/pvel_cc)"
