@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # Step 2: one array task per block of block_size lakes (00_settings.R).
-# 41449 lakes / 10 = 4145 tasks of ~15 h (full period; check with the pilot).
+# 41449 lakes / 10 = 4145 tasks of ~4 h (~24 min per lake, full period).
 # Many clusters limit array indices (scontrol show config | grep MaxArraySize),
 # so submit in chunks of 1000 with TASK_OFFSET, from the project root
 # (create logs/ first):
