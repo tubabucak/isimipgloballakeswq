@@ -121,11 +121,14 @@ GOTM-WET fails with polar day/night, so lakes beyond the polar circle
 
 
 On the HPC (VSC): the job scripts in `hpc/` run on `zen4` with
-`--export=NONE` and source `~/env_lerwq.sh`, which loads R and netCDF
-(for `nccopy`) and sets the R library; the jobs stop if LakeEnsemblR.WQ is
-not found in that library. `ISIMIP_FORCING_DIR` is exported in the job
-scripts and `ISIMIP_HYPSO_NC` must be set as well; without them the runs use
-the local example data. Step 3 has one array task per set and model
+`--export=NONE` and source `~/env_lerwq.sh`, which loads R (with the shared
+library) and netCDF (for `nccopy`) and puts the own library
+`$VSC_DATA/Rlibs_extra/<node type>` first (`R_LIBS`); LakeEnsemblR.WQ is
+installed there, from a session on a `zen4` node. The jobs stop if
+LakeEnsemblR.WQ is not found in that library. `ISIMIP_FORCING_DIR` is
+exported in the job scripts; without it the runs use the local example
+forcing. `ISIMIP_HYPSO_NC` defaults to `data/hypso_area.nc`, so copy that
+file into `data/` or set the variable. Step 3 has one array task per set and model
 (0-3 `lownutr`, 4-7 `highnutr`, 8-11 `default`); with all lakes in
 `lownutr`/`highnutr`, submit it with `--array=0-7`. Run step 1
 (`Rscript scripts/01_inflow_table.R`), then `bash hpc/submit_all.sh` from
@@ -137,14 +140,25 @@ listed in `runs/<climate>/<forcing>/logs/task_*.csv`; resubmitting a task
 reruns only the lakes without `metrics.rds`. Test first with a few lakes:
 `LAKE_ROWS=26852,26164 Rscript scripts/02_run_lakes.R`, or in parallel on
 a multi-core computer, one lake per process:
-`Rscript scripts/run_local.R 3 26852 26164 34618`.
+`Rscript scripts/run_local.R 3 26852 26164 34618`. On Slurm, separate the
+rows with `:` and pass only `LAKE_ROWS`:
+`sbatch --export=LAKE_ROWS=26852:26164 hpc/run_lakes.sh`. `--export` splits
+at commas, and `--export=ALL` would carry the login node's environment into
+the job (e.g. `VSC_ARCH_LOCAL=zen2`, so the wrong library is used).
+
+One lake takes ~24 min (1981 to the end of the forcing plus 10 spin-up
+years, both sets, 4 models).
 
 ## Notes
 
 - `templates/LakeEnsemblR.yaml` started from the LakeEnsemblR.WQ example.
   In- and outflows are off there and switched on per lake by
-  `add_generic_inflow()`. Name, location, depth, dates, `Kw`, GOTM `nlev`
-  and Simstrat `Grid` are set per lake. GLM `bsn_len`/`bsn_wid` are not in
+  `add_generic_inflow()`. Name, location, depth, dates, GOTM `nlev`
+  and Simstrat `Grid` are set per lake. The background light extinction
+  `Kw` is `kw_fixed` (0.05 1/m) in all lakes and models (`00_settings.R`;
+  `NULL` gives the Håkanson value 1.1925 × max depth^-0.424, which is the
+  total attenuation and so counts the shading by phytoplankton and detritus
+  twice). GLM `bsn_len`/`bsn_wid` are not in
   the template, so LakeEnsemblR computes them from the hypsograph surface
   area A0 (`bsn_wid = sqrt(2*A0/pi)`, `bsn_len = 2*bsn_wid`).
 - The simulation stops on 31 December of the last forcing year.
