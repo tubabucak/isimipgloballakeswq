@@ -11,8 +11,11 @@
 # already have metrics.rds in all their folders are skipped, so a task can be
 # resubmitted after a time-out. Log: <log_dir>/task_<k>.csv.
 #
-# For a test, set LAKE_ROWS to a comma-separated list of rows (log:
+# For a test, set LAKE_ROWS to a list of rows separated by "," or ":" (log:
 # task_test_<rows>.csv); scripts/run_local.R runs such tests in parallel.
+# On Slurm use ":" (--export splits at commas) and pass only LAKE_ROWS, so the
+# job sets up its own environment for its node type:
+#   sbatch --export=LAKE_ROWS=26162:26164 hpc/run_lakes.sh
 
 source("scripts/00_settings.R")
 
@@ -22,7 +25,7 @@ args <- commandArgs(trailingOnly = TRUE)
 task <- as.integer(if (length(args) > 0) args[1] else Sys.getenv("SLURM_ARRAY_TASK_ID", "0")) +
   as.integer(Sys.getenv("TASK_OFFSET", "0"))
 if (nzchar(Sys.getenv("LAKE_ROWS"))) {
-  rows <- as.integer(strsplit(Sys.getenv("LAKE_ROWS"), ",")[[1]])
+  rows <- as.integer(strsplit(Sys.getenv("LAKE_ROWS"), "[,:]")[[1]])
   task <- 0L
 } else {
   rows <- inflow_table$row[ceiling(inflow_table$row / block_size) == task]
