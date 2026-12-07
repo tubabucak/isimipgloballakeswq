@@ -38,7 +38,7 @@ first_year  <- 1981     # use the forcing files (decades) from this year on; NUL
 # ---- Lakes ----------------------------------------------------------------
 load("data/lake_meta_dat.rda")              # from ISIMIPglobalLER
 inflow_table_file <- "data/inflow_table.csv"  # from scripts/01_inflow_table.R
-block_size  <- 10                           # lakes per HPC array task (~15 h each, full period)
+block_size  <- 10                           # lakes per HPC array task (~4 h each, full period)
 
 # ---- Simulation -----------------------------------------------------------
 spin_up_years <- 10                         # first 10 forcing years repeated once
