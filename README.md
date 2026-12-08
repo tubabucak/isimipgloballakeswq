@@ -89,8 +89,7 @@ nutrient load is Q × C, with constant concentrations C per set
 
 The discharge of the lakes without it is estimated as follows:
 
-1. Fit log10(`Dis_avg`) = -2.08 + 0.925 × log10(`Wshd_area`) on the lakes
-   with discharge (R² 0.78; lake area or volume explain much less, R² 0.34).
+1. Linear fit with discharge & watershed area.
 2. Lakes without a watershed area get `Lake_area` × the median
    `Wshd_area` / `Lake_area` of the lakes with discharge in the same
    |latitude| band (0-30°: 42, 30-50°: 51, 50-66.5°: 16, > 66.5°: 6.8),
@@ -113,41 +112,64 @@ Each lake run keeps only `metrics.rds`: the metrics in
 zooplankton C) as daily epilimnion/hypolimnion means
 (`cal_metrics(layers = "epi_hypo")`), ~ 4 MB per 20 simulated years.
 Step 3 writes the ISIMIP variables `watertemp`, `do`, `tp`, `tn`, `chl` and
-`zoobio`.
+`zoobio`. When there is no stratification hypolimnion and epilimnion gets the whole water column average.
 
 GOTM-WET fails with polar day/night, so lakes beyond the polar circle
 (6832, all north of 66.5°N) are run in GOTM-WET at latitude 66.5
-(`wet_max_lat`); the other models use the real latitude.
+(`wet_max_lat`); the other models use the real latitude. This is because phytoplankton equations depend on day/night ratio.
 
 
-On the HPC (VSC): the job scripts in `hpc/` run on `zen4` with
-`--export=NONE` and source `~/env_lerwq.sh`, which loads R (with the shared
-library) and netCDF (for `nccopy`) and puts the own library
-`$VSC_DATA/Rlibs_extra/<node type>` first (`R_LIBS`); LakeEnsemblR.WQ is
-installed there, from a session on a `zen4` node. The jobs stop if
-LakeEnsemblR.WQ is not found in that library. `ISIMIP_FORCING_DIR` is
-exported in the job scripts; without it the runs use the local example
-forcing. `ISIMIP_HYPSO_NC` defaults to `data/hypso_area.nc`, so copy that
-file into `data/` or set the variable. Step 3 has one array task per set and model
-(0-3 `lownutr`, 4-7 `highnutr`, 8-11 `default`); with all lakes in
-`lownutr`/`highnutr`, submit it with `--array=0-7`. Run step 1
-(`Rscript scripts/01_inflow_table.R`), then `bash hpc/submit_all.sh` from
-the project root on the login node: it submits step 2 in chunks of 1000
-array tasks (10 lakes per task, at most `MAX_RUNNING` = 200 at once) and
-step 3 (`hpc/isimip_output.sh`) to start when step 2 has ended. Step 2 can
-also be submitted by hand (see `hpc/run_lakes.sh`). Failed lakes are
-listed in `runs/<climate>/<forcing>/logs/task_*.csv`; resubmitting a task
-reruns only the lakes without `metrics.rds`. Test first with a few lakes:
-`LAKE_ROWS=26852,26164 Rscript scripts/02_run_lakes.R`, or in parallel on
-a multi-core computer, one lake per process:
-`Rscript scripts/run_local.R 3 26852 26164 34618`. On Slurm, separate the
-rows with `:` and pass only `LAKE_ROWS`:
-`sbatch --export=LAKE_ROWS=26852:26164 hpc/run_lakes.sh`. `--export` splits
-at commas, and `--export=ALL` would carry the login node's environment into
-the job (e.g. `VSC_ARCH_LOCAL=zen2`, so the wrong library is used).
+## Running on the HPC (VSC)
 
-One lake takes ~24 min (1981 to the end of the forcing plus 10 spin-up
-years, both sets, 4 models).
+### Once: environment and packages
+
+The job scripts in `hpc/` run on the `zen4` partition and load
+`~/env_lerwq.sh`. That file loads R and netCDF and puts your own R library,
+`$VSC_DATA/Rlibs_extra/<node type>`, first. Install LakeEnsemblR.WQ there,
+from a session on a zen4 node:
+
+```bash
+srun --partition=zen4 --time=00:30:00 --mem=4G --ntasks=1 --pty bash
+source ~/env_lerwq.sh
+Rscript -e 'remotes::install_github("tubabucak/LakeEnsemblR.WQ", lib = Sys.getenv("R_LIBS"), upgrade = "never")'
+exit
+```
+
+Also copy `data/hypso_area.nc` into `data/`. The forcing folder is set in
+the job scripts (`ISIMIP_FORCING_DIR`).
+
+### Test with a few lakes
+
+Give the lake rows separated by `:` (not commas) and pass only `LAKE_ROWS`:
+
+```bash
+mkdir -p logs
+sbatch --export=LAKE_ROWS=26852:26164 hpc/run_lakes.sh
+sbatch --array=0-7 hpc/isimip_output.sh      # NetCDF files, after the runs
+```
+
+Don't use `--export=ALL`: it copies the login node's settings into the job,
+which then looks for the wrong library.
+
+### Full run
+
+From the project folder on the login node:
+
+```bash
+Rscript scripts/01_inflow_table.R      # once
+bash hpc/submit_all.sh
+```
+
+`submit_all.sh` submits all lakes (10 per job, at most 200 jobs at once)
+and the NetCDF step to start when they have finished.
+
+### Checking and rerunning
+
+- Failed lakes: `runs/<climate>/<forcing>/logs/task_*.csv` (column `ok`).
+- Resubmitting a job reruns only its lakes without `metrics.rds`.
+- One lake takes ~24 min (both sets, 4 models), so a job of 10 lakes ~4 h.
+- NetCDF step: one task per set and model; `--array=0-7` = `lownutr` and
+  `highnutr` × 4 models.
 
 ## Notes
 
