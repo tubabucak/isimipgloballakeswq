@@ -10,10 +10,13 @@
 #' @param models Models to read, e.g. c("glm-aed", "gotm-wet"); NULL = all
 #' @param scenarios sens_scenario(s) to read, e.g. c("lownutr", "highnutr");
 #'   NULL = all
+#' @param years First and last year to read, e.g. c(1981, 1985); NULL = all
+#' @param max_values Largest number of values read from a file at once (the
+#'   lakes' bounding box x 2 levels x a block of days), to limit memory
 #' @returns Long data.frame: model, scenario, var, units, lake, level
 #'   ("epi"/"hypo"), date, value (NA where the model has no data)
 read_isimip_lakes <- function(isimip_dir, lakes, vars = NULL, models = NULL,
-                              scenarios = NULL) {
+                              scenarios = NULL, years = NULL, max_values = 5e7) {
   files <- list.files(isimip_dir, pattern = "_global_daily_[0-9]{4}_[0-9]{4}[.]nc$",
                       full.names = TRUE)
   # model_forcing_climate_soc_sens_var_global_daily_start_end.nc
@@ -21,9 +24,12 @@ read_isimip_lakes <- function(isimip_dir, lakes, vars = NULL, models = NULL,
   info <- data.frame(path     = files,
                      model    = vapply(parts, `[`, "", 1),
                      scenario = vapply(parts, `[`, "", 5),
-                     var      = vapply(parts, `[`, "", 6))
+                     var      = vapply(parts, `[`, "", 6),
+                     start    = as.integer(vapply(parts, `[`, "", 9)),
+                     end      = as.integer(sub("[.]nc$", "", vapply(parts, `[`, "", 10))))
   if (!is.null(vars)) info <- info[info$var %in% vars, ]
   if (!is.null(scenarios)) info <- info[info$scenario %in% scenarios, ]
+  if (!is.null(years)) info <- info[info$end >= years[1] & info$start <= years[2], ]
   info <- info[keep_models(info$model, models), ]
   if (nrow(info) == 0) stop("No ISIMIP files found in ", isimip_dir)
 
@@ -39,20 +45,37 @@ read_isimip_lakes <- function(isimip_dir, lakes, vars = NULL, models = NULL,
     date <- as.Date(sub("days since ", "", ncatt_get(nc, "time", "units")$value)) +
       ncvar_get(nc, "time")
     units <- ncatt_get(nc, info$var[i], "units")$value
+    keep <- seq_along(date)
+    if (!is.null(years)) {
+      yr <- as.integer(format(date, "%Y"))
+      keep <- which(yr >= years[1] & yr <= years[2])
+    }
+    date <- date[keep]
+    nt <- length(keep)
 
-    # one read over the lakes' bounding box: the files are chunked per time
-    # step, so reading cell by cell would decompress the file for every lake
+    # read the lakes' bounding box (the files are chunked per time step, so
+    # reading cell by cell would decompress the file for every lake), a block
+    # of days at a time, and pick out the lakes' cells
     x0 <- min(x_id); y0 <- min(y_id)
-    blk <- ncvar_get(nc, info$var[i], start = c(x0, y0, 1, 1),
-                     count = c(max(x_id) - x0 + 1, max(y_id) - y0 + 1, 2, -1),
-                     collapse_degen = FALSE)
+    nx <- max(x_id) - x0 + 1; ny <- max(y_id) - y0 + 1
+    nl <- nrow(lakes)
+    block <- max(1, min(nt, floor(max_values / (nx * ny * 2))))
+    v <- array(NA_real_, c(nl, 2, nt))
+    for (s in seq(1, nt, by = block)) {
+      n <- min(block, nt - s + 1)
+      b <- ncvar_get(nc, info$var[i], start = c(x0, y0, 1, keep[1] + s - 1),
+                     count = c(nx, ny, 2, n), collapse_degen = FALSE)
+      for (l in 1:2) {
+        v[, l, s:(s + n - 1)] <- b[cbind(rep(x_id - x0 + 1, n), rep(y_id - y0 + 1, n),
+                                         l, rep(seq_len(n), each = nl))]
+      }
+    }
 
-    lapply(seq_len(nrow(lakes)), function(k) {
-      v <- blk[x_id[k] - x0 + 1, y_id[k] - y0 + 1, , ]
+    lapply(seq_len(nl), function(k) {
       data.frame(model = info$model[i], scenario = info$scenario[i], var = info$var[i],
                  units = units, lake = lakes$id[k],
-                 level = rep(c("epi", "hypo"), each = length(date)),
-                 date = rep(date, 2), value = c(v[1, ], v[2, ]))
+                 level = rep(c("epi", "hypo"), each = nt),
+                 date = rep(date, 2), value = c(v[k, 1, ], v[k, 2, ]))
     })
   })
   bind_rows(unlist(res, recursive = FALSE))
