@@ -1,6 +1,6 @@
 # Plots of the ISIMIP files of a test run (e.g. the 40 Danish lakes)
 #
-#   Rscript scripts/plot_isimip_test.R [isimip_dir] [out_dir] [ts_lakes]
+#   Rscript scripts/plot_isimip_test.R [isimip_dir] [out_dir] [ts_lakes] [years]
 #
 # isimip_dir: folder with the *_global_daily_*.nc files
 #   (default isimip_global/obsclim/gswp3-era5)
@@ -8,8 +8,12 @@
 # ts_lakes: lakes for the time series plots (6): "all", "deepest", or
 #   comma-separated lake ids or rows, e.g. lake_19304,lake_1662 or 19304,1662
 #   (default "all")
+# years: period of all plots: "1991-1995", or a number n for the first n
+#   years of the files, e.g. 5 (default: whole period). Only these years are
+#   read, so this also limits the memory needed.
 #
 # e.g.  Rscript scripts/plot_isimip_test.R isimip_global/obsclim/gswp3-era5 plots 19304,1662
+#       Rscript scripts/plot_isimip_test.R isimip_global/obsclim/gswp3-era5 plots all 5
 #
 # The lakes are the grid cells with data, matched to lake_meta_dat. Plots
 # (PNG, and all in plots.pdf):
@@ -32,16 +36,41 @@ args <- commandArgs(trailingOnly = TRUE)
 isimip_dir <- if (length(args) >= 1) args[1] else "isimip_global/obsclim/gswp3-era5"
 out_dir    <- if (length(args) >= 2) args[2] else file.path(isimip_dir, "plots")
 ts_choice  <- if (length(args) >= 3) args[3] else "all"
+years_arg  <- if (length(args) >= 4) args[4] else ""
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-# ---- Lakes: cells with data in the first file -----------------------------
-f1 <- list.files(isimip_dir, "_global_daily_.*[.]nc$", full.names = TRUE)[1]
-if (is.na(f1)) stop("No ISIMIP files in ", isimip_dir)
-nc <- nc_open(f1)
-first <- ncvar_get(nc, names(nc$var)[1], start = c(1, 1, 1, 1), count = c(-1, -1, 1, 1))
-cells <- which(!is.na(first) & first < 1e19, arr.ind = TRUE)
-cells <- data.frame(lon = ncvar_get(nc, "lon")[cells[, 1]], lat = ncvar_get(nc, "lat")[cells[, 2]])
-nc_close(nc)
+nc_files <- list.files(isimip_dir, "_global_daily_[0-9]{4}_[0-9]{4}[.]nc$", full.names = TRUE)
+if (length(nc_files) == 0) stop("No ISIMIP files in ", isimip_dir)
+
+# ---- Period: all years, "1991-1995", or the first n years ----------------
+years <- NULL
+if (grepl("^[0-9]{4}-[0-9]{4}$", years_arg)) {
+  years <- as.integer(strsplit(years_arg, "-")[[1]])
+} else if (grepl("^[0-9]+$", years_arg)) {
+  y0 <- min(as.integer(sub(".*_daily_([0-9]{4})_.*", "\\1", basename(nc_files))))
+  years <- c(y0, y0 + as.integer(years_arg) - 1)
+} else if (nzchar(years_arg)) {
+  stop("years must be e.g. 1991-1995 or a number of years, not ", years_arg)
+}
+if (!is.null(years)) message("Years ", years[1], "-", years[2])
+
+# ---- Lakes: cells with data on the first day, in any model and set -----------
+# A model can miss variables of some lakes (e.g. GLM-AED WQ variables all NA),
+# so the lakes are collected from all models and sets, not from one file. The
+# watertemp files are enough (a lake without temperature has no WQ variables
+# either, as the thermocline comes from the temperature); without them, all
+# files are used.
+lake_files <- grep("_watertemp_", nc_files, value = TRUE)
+if (length(lake_files) == 0) lake_files <- nc_files
+first_start <- min(as.integer(sub(".*_daily_([0-9]{4})_.*", "\\1", basename(lake_files))))
+lake_files <- lake_files[grepl(paste0("_daily_", first_start, "_"), basename(lake_files))]
+cells <- unique(do.call(rbind, lapply(lake_files, function(f) {
+  nc <- nc_open(f)
+  on.exit(nc_close(nc))
+  first <- ncvar_get(nc, names(nc$var)[1], start = c(1, 1, 1, 1), count = c(-1, -1, 1, 1))
+  idx <- which(!is.na(first) & first < 1e19, arr.ind = TRUE)
+  data.frame(lon = ncvar_get(nc, "lon")[idx[, 1]], lat = ncvar_get(nc, "lat")[idx[, 2]])
+})))
 lakes <- lake_meta_dat |>
   mutate(row = row_number()) |>
   inner_join(cells, by = c("lat", "lon"))
@@ -60,7 +89,7 @@ to_units <- function(var, x) {
          zoobio    = x * 12.011,  # mol C m-3
          x)
 }
-df <- read_isimip_lakes(isimip_dir, lakes) |>
+df <- read_isimip_lakes(isimip_dir, lakes, years = years) |>
   filter(!is.na(value), value < 1e19) |>
   group_by(var) |>
   mutate(value = to_units(var[1], value)) |>
