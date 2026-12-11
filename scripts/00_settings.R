@@ -42,7 +42,8 @@ block_size  <- 10                           # lakes per HPC array task (~4 h eac
 
 # ---- Simulation -----------------------------------------------------------
 spin_up_years <- 10                         # first 10 forcing years repeated once
-kw_fixed      <- 0.05                       # background light extinction (1/m) for all models;
+kw_fixed      <- 0.05                       # background light extinction (1/m) for all models
+                                            # except Simstrat (0.3, templates/LakeEnsemblR.yaml);
                                             # NULL = Hakanson 1.1925*max_depth^-0.424 (total
                                             # attenuation, double-counts bio-shading)
 ler_models    <- c("GLM", "GOTM", "Simstrat")   # physical models to export
