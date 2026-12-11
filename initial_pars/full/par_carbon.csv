@@ -91,6 +91,7 @@
 "water","organic","organic","GLM-AED","Kdom_minerl ","0.886","?","aed2_organic_matter/Kdom_minerl","OM"
 "water","organic","organic","GLM-AED","cpom_initial ","100","?","aed2_organic_matter/cpom_initial","OM"
 "water","organic","organic","GLM-AED","docr_initial ","120","?","aed2_organic_matter/docr_initial","OM"
+"sediment","water_sediment_exchange","sediment_flux_dom","GLM-AED","Ksed_dom","1","mmol m-3","aed2_organic_matter/Ksed_dom","O2 half-saturation of DOM sediment flux; >0 avoids 0/0 = NaN when bottom O2 = 0 (Fsed_dom = 0, so no effect on results)"
 "water","decomposition","oxidation_methane","GLM-AED","Kch4ox","0.5","-","aed2_carbon/Kch4ox","Saturation concentration for the oxidation of methane"
 "water","decomposition","oxidation_methane","GLM-AED","vTch4ox","1.07","-","aed2_carbon/vTch4ox","Arrhenius temperature multiplier for methane oxidation"
 "water","decomposition","oxidation_methane","GLM-AED","Rch4ox","0.1","-","aed2_carbon/Rch4ox","Methane oxidation rate"
