@@ -177,7 +177,11 @@ and the NetCDF step to start when they have finished.
   In- and outflows are off there and switched on per lake by
   `add_generic_inflow()`. Name, location, depth, dates, GOTM `nlev`
   and Simstrat `Grid` are set per lake. The background light extinction
-  `Kw` is `kw_fixed` (0.05 1/m) in all lakes and models (`00_settings.R`;
+  `Kw` is `kw_fixed` (0.05 1/m) in all lakes and models except Simstrat,
+  which gets a fixed 0.3 1/m from the template (at low Kw Simstrat mixes
+  deep lakes through). Simstrat also uses a fixed `a_seiche` of 0.002
+  (instead of LakeEnsemblR's area formula) and a 600 s time step, both
+  set in the template (`00_settings.R`;
   `NULL` gives the Håkanson value 1.1925 × max depth^-0.424, which is the
   total attenuation and so counts the shading by phytoplankton and detritus
   twice). GLM `bsn_len`/`bsn_wid` are not in
