@@ -31,6 +31,7 @@ input:
    light:
       Kw:                                       # light extinction coefficient [m-1, or csv file]; set per lake by set_up_config()
          all: 0.1
+         Simstrat: 0.3                          # Simstrat only (also Simstrat-AED2 BackgroundExtinction); at low Kw deep lakes mix through (k-eps + seiche); not set per lake
    ice:
       use: true                                 # turn on ice models? [true/false]
 inflows:
@@ -79,6 +80,9 @@ model_parameters:
       nlev: 20                                  # number of layers; set per lake by set_up_config()
    Simstrat:                                    # Simstrat specific parameters
       Grid: 20                                  # number of grid points; set per lake by set_up_config()
+      a_seiche: 0.002                           # fixed; replaces LakeEnsemblR's area formula (6x too high for Lake Zurich, >1 above ~11,500 km2)
+      Simulation/Timestep s: 600                # k-eps breaks down at 3600 s (bottom warmer than surface); 1800 s still not clean
+      Output/Times: 144                         # output every 144 time steps = daily at 600 s
    MyLake:                                      # MyLake specific parameters
       Phys.par/C_shelter: 0.15                  # wind sheltering coefficient [min=0; max=1; if not specified, C_shelter=1.0-exp(-0.3*surface_area)]
 calibration:                                    # calibration section
