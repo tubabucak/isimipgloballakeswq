@@ -26,6 +26,9 @@ add_generic_inflow <- function(folder, residence_time_d = 365, discharge = NULL,
   met <- read.csv(file.path(folder, "meteo.csv"))
   hyps <- read.csv(file.path(folder, "hypsograph.csv"))
   hyps <- hyps[order(hyps$Depth_meter), ]
+  # as numeric: integer areas (e.g. 3e+09 written as 3000000000) overflow in
+  # the volume sum below, giving NA flow
+  hyps[] <- lapply(hyps, as.numeric)
 
   volume <- sum(diff(hyps$Depth_meter) *
                   (head(hyps$Area_meterSquared, -1) + tail(hyps$Area_meterSquared, -1)) / 2)
